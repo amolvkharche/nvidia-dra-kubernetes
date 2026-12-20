@@ -44,45 +44,6 @@ Start with a claim you create yourself. Then let Kubernetes create one for every
 
 Run commands from the repository root in Ubuntu or WSL with Docker, kind, kubectl and Helm. Use a disposable lab. Mokka installs privileged components on selected nodes. No physical GPU is required.
 
-## 1. Choose a cluster
-
-For an existing disposable lab, skip cluster creation and verify the context and labels. Each model must match exactly one worker. Keep the control plane unlabelled. If you previously patched fake GPU counters into the nodes, prefer the fresh cluster to avoid advertising the same GPUs twice.
-
-```bash
-kubectl config current-context
-kubectl get nodes -L gpu-type
-```
-
-If labels are missing, use the names printed by kubectl. Stock kind calls the first worker `ak-worker` when the cluster is named `ak`. Substitute `ak-worker1` if that is its registered name.
-
-```bash
-kubectl label node ak-worker gpu-type=h100
-kubectl label node ak-worker2 gpu-type=a100
-kubectl label node ak-worker3 gpu-type=h200
-```
-
-## 2. Give each worker two simulated devices
-
-The three Helm releases use separate node selectors. H100 and A100 use built-in profiles. H200 uses [a minimal custom profile](lab/h200.yaml) for this scheduling demo. It approximates device identity and memory. Verify the reported models before recording.
-
-```bash
-CHART=oci://ghcr.io/nvidia/k8s-test-infra/chart/nvml-mock
-
-helm install mock-h100 "$CHART" -n mokka --create-namespace -f lab/mokka.yaml \
-  --set gpu.profile=h100 --set nodeSelector.gpu-type=h100 --wait
-
-helm install mock-a100 "$CHART" -n mokka -f lab/mokka.yaml \
-  --set gpu.profile=a100 --set nodeSelector.gpu-type=a100 --wait
-
-helm install mock-h200 "$CHART" -n mokka -f lab/mokka.yaml \
-  --set gpu.profile=h100 --set-file gpu.customConfig=lab/h200.yaml \
-  --set nodeSelector.gpu-type=h200 --wait
-
-kubectl get pods -n mokka -o wide
-```
-
-The custom configuration replaces the H100 base profile on the third release. Expect one mock Pod on each worker.
-
 ## 3. Install the NVIDIA DRA driver
 
 Kubernetes 1.37 already includes the DRA API. The NVIDIA driver discovers devices through Mokka and publishes ResourceSlices. Run this once after all three mock Pods are Ready.
@@ -107,7 +68,7 @@ helm install nvidia-dra nvidia/dra-driver-nvidia-gpu \
   --wait --timeout 5m
 ```
 
-## 4. Verify the installation
+## 2. Verify the installation
 
 ```bash
 helm status nvidia-dra -n nvidia
