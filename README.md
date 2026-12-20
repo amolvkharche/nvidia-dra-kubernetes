@@ -46,15 +46,6 @@ Run commands from the repository root in Ubuntu or WSL with Docker, kind, kubect
 
 ## 1. Choose a cluster
 
-For a fresh lab, use a kind release with a Kubernetes 1.35 or newer default node image and containerd 2.x. These commands create a separate cluster and leave any existing `ak` cluster intact.
-
-```bash
-kind create cluster --name dra-video --config lab/kind.yaml --wait 5m
-kubectl config current-context
-kubectl get nodes -L gpu-type
-kubectl api-resources --api-group=resource.k8s.io
-```
-
 For an existing disposable lab, skip cluster creation and verify the context and labels. Each model must match exactly one worker. Keep the control plane unlabelled. If you previously patched fake GPU counters into the nodes, prefer the fresh cluster to avoid advertising the same GPUs twice.
 
 ```bash
