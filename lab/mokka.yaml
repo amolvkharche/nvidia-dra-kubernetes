@@ -1,8 +1,0 @@
-gpu:
-  count: 2
-nri:
-  hostSys:
-    pciDiscovery:
-      podSelectors:
-        - matchLabels:
-            dra-driver-nvidia-gpu-component: kubelet-plugin
