@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: first-pod
+  namespace: dra-demo
+spec:
+  resourceClaims:
+    - name: my-gpu
+      resourceClaimName: one-h100
+  containers:
+    - name: app
+      image: debian:bookworm-slim
+      command: ["sleep", "infinity"]
+      resources:
+        claims:
+          - name: my-gpu

@@ -1,0 +1,12 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaim
+metadata:
+  name: one-h100
+  namespace: dra-demo
+spec:
+  devices:
+    requests:
+      - name: gpu
+        exactly:
+          deviceClassName: demo-h100
+          count: 1

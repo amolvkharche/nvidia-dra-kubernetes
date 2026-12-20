@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-app
+  namespace: dra-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gpu-app
+  template:
+    metadata:
+      labels:
+        app: gpu-app
+    spec:
+      resourceClaims:
+        - name: my-gpu
+          resourceClaimTemplateName: per-pod-h100
+      containers:
+        - name: app
+          image: debian:bookworm-slim
+          command: ["sleep", "infinity"]
+          resources:
+            claims:
+              - name: my-gpu
