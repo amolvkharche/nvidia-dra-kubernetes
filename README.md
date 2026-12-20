@@ -61,34 +61,7 @@ kubectl get nodes -l 'gpu-type in (h100,a100,h200)' -L gpu-type
 
 Continue when each model appears on exactly one worker.
 
-## 2. Install Mokka
-
-Each release provides two simulated GPUs on one worker. The [custom H200 profile](lab/h200.yaml) replaces the H100 defaults on the third worker.
-
-```bash
-CHART=oci://ghcr.io/nvidia/k8s-test-infra/chart/nvml-mock
-
-helm install mock-h100 "$CHART" -n mokka --create-namespace -f lab/mokka.yaml \
-  --set gpu.profile=h100 --set nodeSelector.gpu-type=h100 --wait
-
-helm install mock-a100 "$CHART" -n mokka -f lab/mokka.yaml \
-  --set gpu.profile=a100 --set nodeSelector.gpu-type=a100 --wait
-
-helm install mock-h200 "$CHART" -n mokka -f lab/mokka.yaml \
-  --set gpu.profile=h100 --set-file gpu.customConfig=lab/h200.yaml \
-  --set nodeSelector.gpu-type=h200 --wait
-```
-
-**Check Mokka before installing the driver.** Each DaemonSet should have one ready Pod on its assigned worker.
-
-```bash
-kubectl get daemonsets -n mokka
-kubectl get pods -n mokka -o wide
-```
-
-If a DaemonSet has zero desired Pods, check the worker labels. If a Pod is still starting, wait for it to become Ready. Without Mokka's driver files, the NVIDIA plugin can stay at `Init:0/1`.
-
-## 3. Install the NVIDIA DRA driver
+## 2. Install the NVIDIA DRA driver
 
 These Helm settings point the driver at the simulated devices. If the release already exists, skip to verification.
 
@@ -96,20 +69,22 @@ These Helm settings point the driver at the simulated devices. If the release al
 kubectl label nodes -l 'gpu-type in (h100,a100,h200)' nvidia.com/gpu.present=true --overwrite
 helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
 helm repo update nvidia
-helm install nvidia-dra nvidia/dra-driver-nvidia-gpu \
-  --version 0.5.0 -n nvidia --create-namespace \
-  --set nvidiaDriverRoot=/var/lib/nvml-mock/driver \
-  --set gpuResourcesEnabledOverride=true \
-  --set resources.computeDomains.enabled=false \
-  --wait --timeout 5m
+helm install dra-driver-nvidia-gpu oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu \
+    --version 0.5.1 \
+    --create-namespace \
+    --namespace dra-driver-nvidia-gpu \
+    --set gpuResourcesEnabledOverride=true \
+    --set nvidiaDriverRoot=/run/nvidia/driver \
+    --set resources.gpus.enabled=true \
+    --set resources.computeDomains.enabled=false
 ```
 
-## 4. Verify the GPU inventory
+## 3. Verify the GPU inventory
 
 ```bash
-helm status nvidia-dra -n nvidia
-kubectl get daemonsets -n nvidia
-kubectl get pods -n nvidia -o wide
+helm status dra-driver-nvidia-gpu -n dra-driver-nvidia-gpu
+kubectl get daemonsets -n dra-driver-nvidia-gpu
+kubectl get pods -n dra-driver-nvidia-gpu -o wide
 kubectl get deviceclass gpu.nvidia.com
 kubectl get resourceslices -o custom-columns='NODE:.spec.nodeName,DRIVER:.spec.driver,DEVICES:.spec.devices[*].name,MODELS:.spec.devices[*].attributes.productName.string'
 ```
