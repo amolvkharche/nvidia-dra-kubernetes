@@ -57,7 +57,6 @@ kubectl get nodes -l 'gpu-type in (h100,a100,h200)' -L gpu-type
 Label the workers and install the Helm chart. The driver root and discovery override below are for the simulated lab.
 
 ```bash
-kubectl label nodes -l 'gpu-type in (h100,a100,h200)' nvidia.com/gpu.present=true --overwrite
 helm repo add nvidia https://helm.ngc.nvidia.com/nvidia
 helm repo update nvidia
 helm install nvidia-dra nvidia/dra-driver-nvidia-gpu \
