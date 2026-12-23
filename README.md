@@ -118,17 +118,16 @@ kubectl get deviceclass
 kubectl get resourceslices -o custom-columns='NODE:.spec.nodeName,DRIVER:.spec.driver,DEVICES:.spec.devices[*].name,MODELS:.spec.devices[*].attributes.productName.string'
 ```
 
-Expect three ready plugin Pods and two devices per model. If a model is missing, check the Mokka Pod on that worker and inspect `kubectl get resourceslices -o yaml`.
 
 ## 5. Request one H100
 
-Open [the DeviceClass](demo/01-deviceclass.yaml). The expression checks the product name published by the NVIDIA driver. The [claim](demo/02-claim.yaml) asks for one matching device.
+The expression checks the product name published by the NVIDIA driver. asks for one matching device.
 
 ```bash
 kubectl create namespace dra-demo
-kubectl apply -f demo/demo-a100.yaml
-kubectl apply -f demo/demo-h100.yaml
-kubectl apply -f demo/demo-h200.yaml
+kubectl apply -f demo/a100.yaml
+kubectl apply -f demo/h100.yaml
+kubectl apply -f demo/h200.yaml
 kubectl get resourceclaims -n dra-demo
 ```
 .
