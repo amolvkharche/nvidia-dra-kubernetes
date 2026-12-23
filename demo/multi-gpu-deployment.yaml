@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multi-gpu-demo
+  namespace: dra-demo
+spec:
+  replicas: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: multi-gpu-demo
+  template:
+    metadata:
+      labels:
+        app: multi-gpu-demo
+    spec:
+      resourceClaims:
+        - name: accelerator
+          resourceClaimTemplateName: multi-gpu-template
+
+      containers:
+        - name: inference
+          image: debian:bookworm-slim
+          command: ["sleep", "infinity"]
+          resources:
+            claims:
+              - name: accelerator
