@@ -132,37 +132,6 @@ kubectl apply -f demo/demo-h200.yaml
 kubectl get resourceclaims -n dra-demo
 ```
 
-A claim can wait for a consumer. Now create [the Pod](demo/03-pod.yaml) and inspect the allocation.
-
-```bash
-kubectl apply -f demo/03-pod.yaml
-kubectl wait -n dra-demo --for=condition=Ready pod/first-pod --timeout=120s
-kubectl get pods -n dra-demo -o wide
-kubectl describe resourceclaim one-h100 -n dra-demo
-```
-
-Look for the driver, pool and device under Allocation. The Pod has no node selector. The scheduler used the requested device class to choose a suitable worker.
-
-Release the first GPU before moving on.
-
-```bash
-kubectl delete -f demo/03-pod.yaml
-kubectl delete -f demo/02-claim.yaml
-```
-
-## 6. Give each replica its own GPU
-
-The [template](demo/04-template.yaml) repeats the same request. The [Deployment](demo/05-deployment.yaml) references it once in the Pod spec.
-
-```bash
-kubectl apply -f demo/04-template.yaml
-kubectl apply -f demo/05-deployment.yaml
-kubectl rollout status deployment/gpu-app -n dra-demo --timeout=120s
-kubectl get pods -n dra-demo -o wide
-kubectl get resourceclaims -n dra-demo
-```
-
-
 
 The A100 and H200 devices do not match the H100 selector. Check the scheduling event to rule out other causes. An image pull failure happens after scheduling and indicates a different problem.
 
