@@ -1,0 +1,15 @@
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: multi-gpu
+spec:
+  selectors:
+    - cel:
+        expression: >-
+          device.driver == "gpu.nvidia.com" &&
+          device.attributes["gpu.nvidia.com"].type == "gpu" &&
+          (
+            device.attributes["gpu.nvidia.com"].productName.contains("A100") ||
+            device.attributes["gpu.nvidia.com"].productName.contains("H100") ||
+            device.attributes["gpu.nvidia.com"].productName.contains("H200")
+          )
