@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: a100-pod
+  namespace: dra-demo
+spec:
+  restartPolicy: Never
+  resourceClaims:
+    - name: accelerator
+      resourceClaimName: a100-claim
+  containers:
+    - name: check-gpu
+      image: debian:bookworm-slim
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          if command -v nvidia-smi >/dev/null 2>&1; then
+            nvidia-smi -L || echo "GPU query failed. Inspect the driver and runtime."
+          else
+            echo "nvidia-smi unavailable. Check allocation in the ResourceClaim."
+          fi
+          sleep 3600
+      resources:
+        claims:
+          - name: accelerator
