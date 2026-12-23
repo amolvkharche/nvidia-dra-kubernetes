@@ -158,7 +158,7 @@ kubectl apply -f demo/a100-deployment.yaml
 kubectl get pod -n dra-demo
 ```
 
-### Scale from one to two and three
+### Scale from one to two
 
 ```bash
 kubectl scale deployment a100-demo -n dra-demo --replicas=2
@@ -173,7 +173,17 @@ kubectl scale deployment a100-demo -n dra-demo --replicas=1
 kubectl get resourceclaims -n dra-demo -w
 ```
 
-### Multi GPU
+### Flexible GPU Scheduling Using CEL Expressions Multi GPU
+In the previous example, the application was restricted to NVIDIA A100 GPUs. When both A100 GPUs were allocated.
+However, some AI workloads can run on multiple GPU models.
+Using CEL expressions with the logical OR operator (||), we can create a DeviceClass that accepts NVIDIA A100, H100 or H200 GPUs.
+
+```
+kubectl scale deployment a100-demo  -n dra-demo --replicas=3
+kubectl get pods -n dra-demo -o wide
+kubectl get resourceclaims -n dra-demo
+```
+Pod in pending state because we dont have exact a100 GPU available.
 
 ```
 kubectl apply -f demo/multi-gpu-deviceclass.yaml
