@@ -114,7 +114,7 @@ helm install dra-driver-nvidia-gpu oci://registry.k8s.io/dra-driver-nvidia/chart
 helm status dra-driver-nvidia-gpu -n dra-driver-nvidia-gpu
 kubectl get daemonsets -n dra-driver-nvidia-gpu
 kubectl get pods -n dra-driver-nvidia-gpu -o wide
-kubectl get deviceclass gpu.nvidia.com
+kubectl get deviceclass
 kubectl get resourceslices -o custom-columns='NODE:.spec.nodeName,DRIVER:.spec.driver,DEVICES:.spec.devices[*].name,MODELS:.spec.devices[*].attributes.productName.string'
 ```
 
