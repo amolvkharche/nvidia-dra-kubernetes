@@ -8,5 +8,5 @@ spec:
     requests:
       - name: gpu
         exactly:
-          deviceClassName: dra-demo-a100
+          deviceClassName: demo-a100
           count: 1
