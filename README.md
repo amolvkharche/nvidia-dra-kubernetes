@@ -126,8 +126,9 @@ Open [the DeviceClass](demo/01-deviceclass.yaml). The expression checks the prod
 
 ```bash
 kubectl create namespace dra-demo
-kubectl apply -f demo/01-deviceclass.yaml
-kubectl apply -f demo/02-claim.yaml
+kubectl apply -f demo/demo-a100.yaml
+kubectl apply -f demo/demo-h100.yaml
+kubectl apply -f demo/demo-h200.yaml
 kubectl get resourceclaims -n dra-demo
 ```
 
@@ -161,34 +162,9 @@ kubectl get pods -n dra-demo -o wide
 kubectl get resourceclaims -n dra-demo
 ```
 
-Expect two running Pods and two allocated claims on the H100 worker.
 
-## 7. Scale to three Pods
-
-```bash
-kubectl scale deployment/gpu-app -n dra-demo --replicas=3
-kubectl get pods -n dra-demo -o wide
-kubectl get resourceclaims -n dra-demo
-kubectl get events -n dra-demo --field-selector reason=FailedScheduling
-```
-
-Give the scheduler a few seconds, then repeat the checks. In an idle lab, expect the following results.
-
-| Replica | Claim | Pod |
-| --- | --- | --- |
-| First | One H100 | Running |
-| Second | The other H100 | Running |
-| Third | Waiting for an H100 | Pending |
 
 The A100 and H200 devices do not match the H100 selector. Check the scheduling event to rule out other causes. An image pull failure happens after scheduling and indicates a different problem.
 
-## 8. Clean up
-
-Remove the demo namespace and DeviceClass. This deletes everything in `dra-demo` and leaves the drivers installed.
-
-```bash
-kubectl delete namespace dra-demo
-kubectl delete -f demo/01-deviceclass.yaml
-```
 
 [How Kubernetes DRA works](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/) · [NVIDIA Mokka setup](https://nvidia.github.io/k8s-test-infra/guides/dra/)
