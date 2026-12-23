@@ -1,25 +1,35 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: gpu-app
+  name: a100-demo
   namespace: dra-demo
 spec:
-  replicas: 2
+  replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
-      app: gpu-app
+      app: a100-demo
   template:
     metadata:
       labels:
-        app: gpu-app
+        app: a100-demo
     spec:
       resourceClaims:
-        - name: my-gpu
-          resourceClaimTemplateName: per-pod-h100
+        - name: accelerator
+          resourceClaimTemplateName: a100-template
       containers:
-        - name: app
+        - name: check-gpu
           image: debian:bookworm-slim
-          command: ["sleep", "infinity"]
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              if command -v nvidia-smi >/dev/null 2>&1; then
+                nvidia-smi -L || echo "GPU query failed. Inspect the driver and runtime."
+              else
+                echo "nvidia-smi unavailable. Check allocation in the ResourceClaim."
+              fi
+              exec sleep infinity
           resources:
             claims:
-              - name: my-gpu
+              - name: accelerator
