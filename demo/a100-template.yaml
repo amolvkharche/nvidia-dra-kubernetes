@@ -1,12 +1,13 @@
 apiVersion: resource.k8s.io/v1
-kind: ResourceClaim
+kind: ResourceClaimTemplate
 metadata:
-  name: a100-claim
+  name: a100-template
   namespace: dra-demo
 spec:
-  devices:
-    requests:
-      - name: gpu
-        exactly:
-          deviceClassName: dra-demo-a100
-          count: 1
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: demo-a100
+            count: 1
