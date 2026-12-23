@@ -33,7 +33,9 @@ resources:
 ```
 DRA allows us to define hardware requirements using DeviceClasses and ResourceClaims.
 
-[Set up simulated GPUs](#1-prepare-the-workers) · [Install the driver](#3-install-the-nvidia-dra-driver) · [Run the demo](#5-request-one-h100)
+[Prepare the workers](#prepare-the-workers) ·
+[Install the driver](#install-the-nvidia-dra-driver) ·
+[Run the demo](#create-device-classes)
 
 ## The cluster
 
@@ -121,7 +123,7 @@ kubectl get resourceslices -o custom-columns='NODE:.spec.nodeName,DRIVER:.spec.d
 
 ## Create device classes
 
-The expression checks the product name published by the NVIDIA driver. asks for one matching device.
+Each DeviceClass uses a CEL expression to filter GPUs based on the product name and device type published by the NVIDIA DRA driver. Creating a DeviceClass does not allocate or reserve a GPU
 
 ```bash
 kubectl create namespace dra-demo
@@ -139,10 +141,18 @@ kubectl get resourceclaims -n dra-demo
 kubectl apply -f demo/a100-pod.yaml
 kubectl get pod -n dra-demo
 ```
+### Remove resourceclaim and pod
+
+```
+kubectl delete -f demo/a100-pod.yaml
+kubectl delete -f demo/a100-resourceclaim.yaml
+kubectl get resourceclaims -n dra-demo
+```
+
 ### Create resource claim template and Deployment
 
 ```bash
-kubectl apply -f demo//a100-template.yaml
+kubectl apply -f demo/a100-template.yaml
 kubectl get resourceclaimtemplates -n dra-demo
 kubectl apply -f demo/a100-deployment.yaml
 kubectl get pod -n dra-demo
@@ -151,7 +161,7 @@ kubectl get pod -n dra-demo
 ### Scale from one to two 
 
 ```bash
-kubectl scale -n dra-demo a100-demo --replicas=2
+kubectl scale deployment a100-demo -n dra-demo --replicas=2
 kubectl get pods -n dra-demo -o wide
 kubectl get resourceclaims -n dra-demo -o custom-columns='CLAIM:.metadata.name,POD:.metadata.ownerReferences[0].name,POOL:.status.allocation.devices.results[0].pool,DEVICE:.status.allocation.devices.results[0].device'
 ```
@@ -159,8 +169,20 @@ kubectl get resourceclaims -n dra-demo -o custom-columns='CLAIM:.metadata.name,P
 ### Scale down and watch the extra Pod's claim disappear after Kubernetes cleans it up. Press Ctrl+C to stop watching.
 
 ```bash
-kubectl scale -n dra-demo a100-demo --replicas=1
+kubectl scale deployment a100-demo -n dra-demo --replicas=1
 kubectl get resourceclaims -n dra-demo -w
 
+```
+
+### Cleanup section
+```
+kubectl delete -f demo/a100-deployment.yaml
+kubectl delete -f demo/a100-template.yaml 
+kubectl delete -f demo/a100-pod.yaml 
+kubectl delete -f demo/a100-resourceclaim.yaml 
+
+kubectl delete -f demo/a100.yaml
+kubectl delete -f demo/h100.yaml
+kubectl delete -f demo/h200.yaml
 ```
 [How Kubernetes DRA works](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/) · [NVIDIA Mokka setup](https://nvidia.github.io/k8s-test-infra/guides/dra/)
