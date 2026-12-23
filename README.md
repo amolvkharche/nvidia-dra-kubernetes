@@ -131,9 +131,7 @@ kubectl apply -f demo/demo-h100.yaml
 kubectl apply -f demo/demo-h200.yaml
 kubectl get resourceclaims -n dra-demo
 ```
-
-
-The A100 and H200 devices do not match the H100 selector. Check the scheduling event to rule out other causes. An image pull failure happens after scheduling and indicates a different problem.
+.
 
 
 [How Kubernetes DRA works](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/) · [NVIDIA Mokka setup](https://nvidia.github.io/k8s-test-infra/guides/dra/)
