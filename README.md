@@ -110,7 +110,7 @@ helm install dra-driver-nvidia-gpu oci://registry.k8s.io/dra-driver-nvidia/chart
     --set resources.computeDomains.enabled=false
 ```
 
-## 3. Verify the GPU inventory
+## Verify the GPU inventory
 
 ```bash
 helm status dra-driver-nvidia-gpu -n dra-driver-nvidia-gpu
@@ -158,7 +158,7 @@ kubectl apply -f demo/a100-deployment.yaml
 kubectl get pod -n dra-demo
 ```
 
-### Scale from one to two 
+### Scale from one to two and three
 
 ```bash
 kubectl scale deployment a100-demo -n dra-demo --replicas=2
@@ -171,7 +171,19 @@ kubectl get resourceclaims -n dra-demo -o custom-columns='CLAIM:.metadata.name,P
 ```bash
 kubectl scale deployment a100-demo -n dra-demo --replicas=1
 kubectl get resourceclaims -n dra-demo -w
+```
 
+### Multi GPU
+
+```
+kubectl apply -f demo/multi-gpu-deviceclass.yaml
+kubectl apply -f demo/multi-gpu-template.yaml
+kubectl apply -f demo/multi-gpu-deployment.yaml
+
+kubectl get pods -n dra-demo -o wide
+
+kubectl get resourceclaims -n dra-demo \
+  -o custom-columns='CLAIM:.metadata.name,POD:.metadata.ownerReferences[0].name,POOL:.status.allocation.devices.results[0].pool,DEVICE:.status.allocation.devices.results[0].device'
 ```
 
 ### Cleanup section
