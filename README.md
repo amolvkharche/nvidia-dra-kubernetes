@@ -1,8 +1,37 @@
 # Kubernetes DRA with NVIDIA GPUs
 
-**Why does the third Pod stay Pending when four GPUs are idle?**
+## 1. What is DRA?
+Dynamic Resource Allocation (DRA) is a Kubernetes mechanism that allows workloads to request hardware resources based on their specific attributes and requirements.
 
-Use Kubernetes Dynamic Resource Allocation (DRA) to request one H100 per Pod. Start with a single Pod, then scale a Deployment and inspect which devices Kubernetes assigns.
+Using DRA, applications can request devices based on characteristics such as:
+- GPU model
+- GPU memory
+- GPU architecture
+- CUDA compute capability
+- MIG profile
+
+## 2. Why do we need DRA?
+Traditionally, when requesting a GPU in Kubernetes, we specify:
+```bash
+resources:
+  limits:
+    nvidia.com/gpu: 1
+```
+But what happens when your Kubernetes cluster contains different GPU models?
+- NVIDIA A100
+- NVIDIA H100
+- NVIDIA H200
+The above request specifies only the number of GPUs.
+
+To select a particular GPU model, we traditionally use node selectors or node affinity.
+```
+nodeSelector:
+  nvidia.com/gpu.product: NVIDIA-H100
+resources:
+  limits:
+    nvidia.com/gpu: 1
+```
+DRA allows us to define hardware requirements using DeviceClasses and ResourceClaims.
 
 [Set up simulated GPUs](#1-prepare-the-workers) · [Install the driver](#3-install-the-nvidia-dra-driver) · [Run the demo](#5-request-one-h100)
 
