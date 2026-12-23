@@ -173,7 +173,7 @@ kubectl scale deployment a100-demo -n dra-demo --replicas=1
 kubectl get resourceclaims -n dra-demo -w
 ```
 
-### Flexible GPU Scheduling Using CEL Expressions Multi GPU
+### Flexible GPU Scheduling Using CEL Expressions
 In the previous example, the application was restricted to NVIDIA A100 GPUs. When both A100 GPUs were allocated.
 However, some AI workloads can run on multiple GPU models.
 Using CEL expressions with the logical OR operator (||), we can create a DeviceClass that accepts NVIDIA A100, H100 or H200 GPUs.
@@ -183,8 +183,7 @@ kubectl scale deployment a100-demo  -n dra-demo --replicas=3
 kubectl get pods -n dra-demo -o wide
 kubectl get resourceclaims -n dra-demo
 ```
-Pod in pending state because we dont have exact a100 GPU available.
-
+The third Pod remains in the Pending state because both A100 GPUs are already allocated. Although four other GPUs are available, they do not satisfy the A100 DeviceClass selection criteria.
 ```
 kubectl apply -f demo/multi-gpu-deviceclass.yaml
 kubectl apply -f demo/multi-gpu-template.yaml
@@ -198,13 +197,22 @@ kubectl get resourceclaims -n dra-demo \
 
 ### Cleanup section
 ```
-kubectl delete -f demo/a100-deployment.yaml
-kubectl delete -f demo/a100-template.yaml 
-kubectl delete -f demo/a100-pod.yaml 
-kubectl delete -f demo/a100-resourceclaim.yaml 
+# Delete Deployments
+kubectl delete -f demo/a100-deployment.yaml --ignore-not-found
+kubectl delete -f demo/multi-gpu-deployment.yaml --ignore-not-found
 
-kubectl delete -f demo/a100.yaml
-kubectl delete -f demo/h100.yaml
-kubectl delete -f demo/h200.yaml
+# Delete ResourceClaimTemplates
+kubectl delete -f demo/a100-template.yaml --ignore-not-found
+kubectl delete -f demo/multi-gpu-template.yaml --ignore-not-found
+
+# Delete standalone Pod and ResourceClaim
+kubectl delete -f demo/a100-pod.yaml --ignore-not-found
+kubectl delete -f demo/a100-resourceclaim.yaml --ignore-not-found
+
+# Delete DeviceClasses
+kubectl delete -f demo/a100.yaml --ignore-not-found
+kubectl delete -f demo/h100.yaml --ignore-not-found
+kubectl delete -f demo/h200.yaml --ignore-not-found
+kubectl delete -f demo/multi-gpu-deviceclass.yaml --ignore-not-found
 ```
 [How Kubernetes DRA works](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/) · [NVIDIA Mokka setup](https://nvidia.github.io/k8s-test-infra/guides/dra/)
